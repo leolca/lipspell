@@ -2,7 +2,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[portuguese]{babel}
+\usepackage[portuguese,english]{babel}
 \usepackage[margin=0.85in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{microtype}
@@ -11,31 +11,221 @@
 \usepackage[round,authoryear]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
-\title{LipSpell em Português Brasileiro: Correção Ortográfica Fonética com Traços Distintivos, Regras G2P e Análise de Erros}
+\title{LipSpell in Brazilian Portuguese: Phonetic Spelling Correction with Distinctive Features, G2P Rules, and Error Analysis\\[0.4em]\large\textit{(LipSpell em Português Brasileiro: Correção Ortográfica Fonética com Traços Distintivos, Regras G2P e Análise de Erros)}}
 
 \author{
   Leonardo Araujo\\
-  Departamento de Ciência da Computação, Universidade Federal de São João del-Rei (UFSJ)\\
-  São João del-Rei, MG, Brasil\\
+  Department of Computer Science, Universidade Federal de São João del-Rei (UFSJ)\\
+  São João del-Rei, MG, Brazil\\
   \texttt{leolca@ufsj.edu.br}
 }
 
-\date{Dezembro de 2026}
+\date{December 2026}
 
 \begin{document}
+\selectlanguage{english}
 \maketitle
 
 \begin{abstract}
-\noindent\textbf{Resumo.} 
-Corretores ortográficos tradicionais baseiam-se em distância de edição em nível de grafema e proximidade de teclado --- falhando em erros cognitivos e fonéticos --- ou em codificações fonéticas específicas para o inglês, como Soundex e Metaphone. Neste trabalho, detalhamos, adaptamos e avaliamos em profundidade para o português brasileiro o \textbf{LipSpell}, um arcabouço de pontuação fonética parametrizável por idioma proposto originalmente em trabalho paralelo, integrando: (1) uma matriz pré-computada $|P|\times|P|$ de distâncias entre fones derivada de traços distintivos universais do Alfabeto Fonético Internacional (IPA), (2) geometria física do teclado ABNT2 com tolerância a diacríticos via decomposição canônica Unicode NFD (\textit{Normalization Form D}) e (3) probabilidades a priori de frequência lexical, acelerado por indexação em dois estágios (remoções simétricas \textit{SymDelete} e código fonético de sete classes). Na base \textit{Wikipédia: Lista de erros comuns} ($n=1.149$ pares e fatia $n=500$), o LipSpell com tolerância diacrítica NFD atinge $74{,}93\%$ Top-1 no conjunto completo ($76{,}20\%$ em $n=500$), superando Norvig ($66{,}23\%$), Hunspell ($63{,}19\%$) e Aspell ($60{,}14\%$) em todas as fatias, com ganhos expressivos em erros apenas de diacrítico ($+11{,}62$ pp sobre Norvig) e múltiplas edições ($+15{,}34$ pp). Comparamos ainda o conversor G2P baseado em regras do português (\texttt{PortugueseG2P}) contra três dicionários de pronúncia (ABG, \texttt{ipa-dict}/Wiktionary e WikiPron) no pipeline completo: com o refinamento de vogais graves (\texttt{è/ì/ò/ù}) e dessonorização de \texttt{-z} final, as regras puras igualam o melhor dicionário (ABG) em Top-1 nas fatias completas ($74{,}93\%$ em $n=1.149$; $76{,}20\%$ em $n=500$), alcançam o maior Top-5 ($83{,}90\%$ e $85{,}20\%$) e lideram em Top-1 nas divisões limpas de erros \textit{non-word} ($87{,}17\%$ ajustado). Experimentos complementares em trabalho paralelo (inglês, russo, hebraico, turco e francês) trazem evidência adicional da portabilidade da arquitetura entre três famílias linguísticas (indo-europeia, afro-asiática e túrquica) e três sistemas de escrita.
-
-\noindent\textbf{Palavras-chave:} correção ortográfica, português brasileiro, conversão grafema-fone, traços distintivos, distância fonética.
+\noindent\textit{Note: Per arXiv's multilingual submission policy, Part~I provides the full English translation of the manuscript, followed by the original Portuguese version in Part~II.}
 
 \medskip
-\noindent\textbf{Abstract.} Conventional spell checkers rely either on grapheme-level edit distance and keyboard proximity---failing on cognitive and phonetic errors---or on English-centric phonetic codes such as Soundex and Metaphone. In this work, we detail, adapt, and thoroughly evaluate for Brazilian Portuguese \textbf{LipSpell}, a language-parameterizable phonetic scoring framework originally introduced in companion work, combining a precomputed $|P|\times|P|$ phone-distance matrix built from universal IPA distinctive features, ABNT2 keyboard geometry with Unicode NFD (Normalization Form D) diacritic tolerance, and corpus frequency priors, accelerated by symmetric-delete and seven-class articulatory-skeleton indexing. On \textit{Wikipédia: Lista de erros comuns} ($n=1{,}149$ pairs and $n=500$ slice), LipSpell with NFD tolerance reaches $74.93\%$ Top-1 on the full set ($76.20\%$ on $n=500$), outperforming Norvig ($66.23\%$), Hunspell ($63.19\%$), and Aspell ($60.14\%$) across all slices, with major gains on diacritic-only errors ($+11.62$ pp over Norvig) and multi-edit errors ($+15.34$ pp). Comparing rule-based \texttt{PortugueseG2P} against three pronunciation dictionaries (ABG, \texttt{ipa-dict}/Wiktionary, and WikiPron) within the full pipeline shows that, with grave-vowel and word-final \texttt{-z} rules, pure rules match the best dictionary (ABG) in Top-1 on the full slices ($74.93\%$ on $n=1{,}149$; $76.20\%$ on $n=500$), achieve the highest Top-5 ($83.90\%$ and $85.20\%$), and lead in Top-1 on clean non-word splits ($87.17\%$ tuned). Companion benchmarks in English, Russian, Hebrew, Turkish, and French provide further evidence of cross-lingual portability across three language families and three writing systems.
+\noindent\textbf{Abstract.} Conventional spell checkers rely either on grapheme-level edit distance and keyboard proximity---failing on cognitive and phonetic errors---or on English-centric phonetic codes such as Soundex and Metaphone. In this work, we detail, adapt, and thoroughly evaluate for Brazilian Portuguese \textbf{LipSpell}, a language-parameterizable phonetic scoring framework originally introduced in companion work, combining a precomputed $|P|\times|P|$ phone-distance matrix built from universal IPA distinctive features, ABNT2 keyboard geometry with Unicode NFD (Normalization Form D) diacritic tolerance, and corpus frequency priors, accelerated by symmetric-delete (\textit{SymDelete}) and seven-class articulatory-skeleton indexing. On \textit{Wikipédia: Lista de erros comuns} ($n=1{,}149$ pairs and $n=500$ slice), LipSpell with NFD tolerance reaches $74.93\%$ Top-1 on the full set ($76.20\%$ on $n=500$), outperforming Norvig ($66.23\%$), Hunspell ($63.19\%$), and Aspell ($60.14\%$) across all slices, with major gains on diacritic-only errors ($+11.62$ pp over Norvig) and multi-edit errors ($+15.34$ pp). Comparing rule-based \texttt{PortugueseG2P} against three pronunciation dictionaries (ABG, \texttt{ipa-dict}/Wiktionary, and WikiPron) within the full pipeline shows that, with grave-vowel and word-final \texttt{-z} rules, pure rules match the best dictionary (ABG) in Top-1 on the full slices ($74.93\%$ on $n=1{,}149$; $76.20\%$ on $n=500$), achieve the highest Top-5 ($83.90\%$ and $85.20\%$), and lead in Top-1 on clean non-word splits ($87.17\%$ tuned). Companion benchmarks in English, Russian, Hebrew, Turkish, and French provide further evidence of cross-lingual portability across three language families and three writing systems.
 
-\noindent\textbf{Keywords:} spelling correction, brazilian portuguese, grapheme-to-phoneme, distinctive features, phonetic distance.
+\noindent\textbf{Keywords:} spelling correction, Brazilian Portuguese, grapheme-to-phoneme, distinctive features, phonetic distance.
 \end{abstract}
+
+\part*{Part I: Full English Translation}
+
+\section{Introduction}
+Human spelling errors fall primarily into two categories \citep{kukich1992techniques,toutanova2002pronunciation}: \emph{typographical errors}, arising from motor slips on a keyboard, and \emph{cognitive or phonetic errors}, in which the writer graphically represents an approximate pronunciation of the target word (for example, \textit{escessão} $\rightarrow$ \textit{exceção}, \textit{pesquiza} $\rightarrow$ \textit{pesquisa}, or in English \textit{nite} $\rightarrow$ \textit{night}).
+
+Building upon the \textbf{LipSpell} framework---originally proposed and evaluated from a multilingual perspective in \citet{araujo2026lipspell}---our contribution in this work is to detail, adapt, and evaluate in depth its application to Brazilian Portuguese, integrating phonetic distance, a Brazilian ABNT2 keyboard map, orthographic distance, and lexical frequency. Whereas \citet{araujo2026lipspell} focuses on the general formulation, the comparative study of metrics in English, and cross-lingual transfer across six languages, the present article distinguishes itself through a linguistic study and language-specific parameterization for Brazilian Portuguese---including the refined \texttt{PortugueseG2P} converter with computational neutralization of nasality distinctions, palatal extensions, handling of grave-accented vowels (\texttt{è/ì/ò/ù}), and word-final \texttt{-z} devoicing, alongside diacritic tolerance via Unicode NFD (\emph{Normalization Form D})\footnote{NFD (\emph{Normalization Form D}) is a Unicode normalization form that applies canonical decomposition to break precomposed characters into their base character followed by combining marks in a standardized canonical order (e.g., \texttt{á} $\rightarrow$ \texttt{a}+\,\textasciiacute).} on the ABNT2 keyboard (Sections~\ref{en:sec:fonologia} and~\ref{en:sec:arq})---as well as an experimental evaluation dedicated to isolated-word lexical correction (outside the scope of sentence-level contextual models for real-word errors). The name \emph{LipSpell} (\textbf{L}anguage-\textbf{I}ndependent \textbf{P}honetic \textbf{Spell}ing) simultaneously evokes the lips ($[+\text{labial}]$) and the phonetic pun with \emph{leap} (e.g., \textit{lip ov fayth} $\rightarrow$ \textit{leap of faith}), where /\textsci/ $\leftrightarrow$ /i/ and /v/ $\leftrightarrow$ /f/ differ by a single distinctive feature (tenseness and voicing).
+
+Specifically, we investigate three research questions for Brazilian Portuguese: (\textbf{RQ1}) whether combining distinctive-feature phonetic distance, ABNT2 keyboard geometry (with NFD diacritic tolerance), orthographic distance, and lexical frequency outperforms traditional spell checkers (Sections~\ref{en:sec:pt_wiki} and~\ref{en:sec:comp_pt}); (\textbf{RQ2}) how the compact rule-based \texttt{PortugueseG2P} converter performs against three external pronunciation dictionaries---Corpus ABG, \texttt{ipa-dict}, and WikiPron---within the full pipeline (Section~\ref{en:sec:pt_dicts}); and (\textbf{RQ3}) in which taxonomic categories of Brazilian Portuguese phonological and orthographic errors the model's gains are concentrated (Section~\ref{en:sec:taxonomia}).
+
+Although classical edit-distance algorithms \citep{damerau1964technique}, noisy-channel models \citep{church1991probability,brill2000improved}, and \citet{norvig2007spell}'s baseline handle typographical errors well, they penalize phonetic errors that differ by multiple graphemes. Conversely, \citet{toutanova2002pronunciation} modeled pronunciations in the noisy channel, and in computational phonology ALINE \citep{kondrak2003phonetic}, PanPhon \citep{mortensen2016panphon}, and Epitran \citep{mortensen2018epitran} exploit universal articulatory features. Expanding our earlier prototype \citep{araujo2018phonetic}, we integrate precomputed distinctive-feature matrices, keyboard geometry, and SymSpell-style indexing \citep{garbe2012symspell}.
+
+\section{Phonological Principles and Metrics}
+\label{en:sec:fonologia}
+In generative phonology as formalized by \citet{chomsky1968sound} (\textit{The Sound Pattern of English}, SPE), phonemes are not treated as indivisible atomic units, but as simultaneous bundles of subsegmental articulatory \emph{distinctive features} (such as $[+\text{voice}]$ or $[+\text{consonantal}]$) that define natural classes and contrast speech sounds via binary specifications ($+$/$-$). To represent the set $P$ of IPA segments in a uniform vector space, each segment $p \in P$ is encoded by an operational ternary extension of 24 articulatory features $\mathbf{v}_p \in \{-1, 0, +1\}^{24}$ from \citet{hulden2012distinctive}'s table, extended with the Portuguese palatal nasal /\textipa{J}/ (\texttt{nh}) and palatal lateral /\textturny/ (\texttt{lh}) (Table~\ref{en:tab:ipa_features} in the Appendix). Values $+1$ and $-1$ indicate presence or absence of the classical binary feature, whereas $0$ indicates an inapplicable feature (e.g., vowel height is $0$ for consonants); all 45 segments in $P$ have at least $15$ active features ($\lVert \mathbf{v}_p \rVert_2 > 0$).
+
+We precompute once a substitution matrix $M \in \mathbb{R}^{|P|\times|P|}$ and a symmetric insertion/deletion vector $\mathbf{d}_{\text{indel}} \in \mathbb{R}^{|P|}$ ($O(1)$ lookup in dynamic programming), defined by $d_{\text{indel}}(p) = \mathrm{clip}\!\left(1.4\,\frac{\sum_k w_k |v_{p,k}|}{\sum_k w_k},\, 0.35,\, 0.75\right)$, so that vowels and approximants cost less to insert/delete than stops. For any two IPA segments $u, v \in P$ with feature vectors $\mathbf{v}_u, \mathbf{v}_v \in \{-1, 0, +1\}^{24}$ (with $k$-th coordinates $v_{u,k}$ and $v_{v,k}$), we compare three metrics for entry $M_{u,v}$:
+\begin{itemize}
+    \item \textbf{Uniform $L_1$\footnote{In this article, $L_1$ denotes the normalized Manhattan distance ($\ell_1$ norm) between ternary phonological feature vectors---not first language (L1) or $L_1$ regularization---and \emph{salience} denotes fixed phonological weights $w_k$ inspired by ALINE \citep{kondrak2003phonetic}, rather than machine-learning saliency maps.}:} $M_{u,v}^{L_1} = \frac{1}{2F}\sum_{k=1}^F |v_{u,k} - v_{v,k}|$ ($F=24$). Because inapplicable zeros contribute $0$, phones sharing many zeros appear artificially close under $L_1$.
+    \item \textbf{Salience-weighted $L_1$:} Inspired by ALINE \citep{kondrak2003phonetic}, $M_{u,v}^{\text{sal}} = \frac{\sum_k w_k |v_{u,k} - v_{v,k}|}{2\sum_k w_k}$, with manual heuristic feature weights $w_k$: $2.0$ (\texttt{syll}); $1.8$ (\texttt{cons}); $1.5$ (\texttt{son}, \texttt{cont}, \texttt{nas}, \texttt{lab}, \texttt{cor}, \texttt{dor}); $1.2$ (\texttt{approx}); $1.0$ (\texttt{delrel}, \texttt{labdent}, \texttt{strid}, \texttt{lat}); $0.8$ (\texttt{round}, \texttt{ant}, \texttt{hi}, \texttt{lo}, \texttt{fr}, \texttt{bk}); $0.6$ (\texttt{voi}, \texttt{dist}); and $0.5$ (\texttt{spread}, \texttt{constr}, \texttt{tns}).
+    \item \textbf{Cosine distance:}
+    \begin{equation}
+        M_{u,v}^{\cos} = \frac{1}{2}\left(1 - \frac{\mathbf{v}_u \cdot \mathbf{v}_v}{\lVert \mathbf{v}_u \rVert_2 \, \lVert \mathbf{v}_v \rVert_2}\right) \in [0, 1].
+    \end{equation}
+    Since $\mathbf{v}_p \in \{-1,0,+1\}^{24}$, the cosine lies in $[-1,1]$ and the factor $\frac{1}{2}$ rescales it to $[0,1]$. In the 45-segment table, consonants have on average $18.25 \pm 1.50$ active features ($n=28$) versus $19.94 \pm 0.87$ for vowels ($n=17$); normalizing by $\lVert \mathbf{v}_p \rVert_2$ reduces the influence of this magnitude difference, though inapplicable zeros can still produce imperfect cross-class similarities.
+\end{itemize}
+Because costs are non-uniform and cosine distance does not necessarily satisfy the triangle inequality, the resulting alignment constitutes a \emph{weighted Optimal String Alignment (OSA) minimum edit cost} (with fixed cost $0.45$ for restricted adjacent transpositions, without word-length normalization), fully computable via dynamic programming.
+
+\section{Unified Architecture and Portuguese G2P Rules}
+\label{en:sec:arq}
+Keyboard geometry is precomputed into $|K|\times|K|$ matrices for QWERTY and ABNT2 (including \texttt{ç} and accents), saturated at $3.0$ key widths and normalized to $[0,1]$. To tolerate omitted or swapped accents without penalizing them as distant-key errors, we apply NFD decomposition, which splits each grapheme into base letter and diacritic mark (e.g., \texttt{á}$\rightarrow$\texttt{a}+\,\textasciiacute), assigning a reduced cost of $0.15$ whenever two characters share the same base letter (such as \texttt{a}/\texttt{á} or \texttt{e}/\texttt{ê}). For the grapheme-to-phoneme (G2P) function $\phi$, which maps a written word $w$ to its IPA phone sequence $\phi(w)$ (\texttt{PortugueseG2P}), we adopt a simplified phonemic approximation based on a deterministic set of ordered rules---digraphs and diphthongs, contextual rules, and non-trivial mappings (omitting only direct $1$-to-$1$ correspondences)---organized in Table~\ref{en:tab:pt_g2p_rules}, using /h/ as an operational canonical symbol for strong-\textit{r} (as in \texttt{rr} and word-initial \texttt{r}, without attempting to cover all regional velar or uvular realizations). Lexical exceptions and allophonies are not explicitly modeled: ambiguous graphemes receive a single canonical mapping (\texttt{x}$\rightarrow$/\textesh/, \texttt{V\_s\_V}$\rightarrow$/z/, not distinguishing e.g.\ \textit{táxi} `/ks/` or \textit{exame} `/z/`), the digraphs \texttt{qu} and \texttt{gu} map unconditionally to /k/ and /\textipa{g}/ (omitting glide realizations like \textit{quase} `/kw/` and \textit{linguiça} `/gw/`), grave-accented vowels (\texttt{è/ì/ò/ù}, outside standard orthography) are normalized to their base vowels to absorb typing noise such as \textit{albùm}, and nasality is computationally omitted in both nasal vowels and nasal diphthongs (\texttt{â/ã}$\rightarrow$/\textturna/, \texttt{ô/õ}$\rightarrow$/o/, \texttt{ão}$\rightarrow$/a\textupsilon/, \texttt{õe}$\rightarrow$/o\textsci/, \texttt{ãe}$\rightarrow$/a\textsci/) to avoid, in the vast majority of tilde- or circumflex-omission errors (\textit{nao} vs.\ \textit{não}), an artificial phonetic penalty---even though in certain minimal pairs this computational neutralization suppresses a real phonological contrast.
+
+\begin{table*}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\caption{Deterministic rules of the \texttt{PortugueseG2P} grapheme-to-phoneme converter (priority order: contextual/multi-graph $\rightarrow$ single).}
+\label{en:tab:pt_g2p_rules}
+\begin{tabular}{lp{5.1cm}ll}
+\toprule
+Category & Rule / Pattern & IPA Output & Examples \\
+\midrule
+Consonant digraphs & \texttt{ch}$\rightarrow$/\textesh/, \texttt{lh}$\rightarrow$/\textturny/, \texttt{nh}$\rightarrow$/\textipa{J}/, \texttt{rr}$\rightarrow$/h/, \texttt{ss}$\rightarrow$/s/ & /\textesh, \textturny, \textipa{J}, h, s/ & \textit{chave, milho, banho, carro} \\
+Velar digraphs & \texttt{qu}$\rightarrow$/k/, \texttt{gu}$\rightarrow$/\textipa{g}/ (uncond.; omits /kw, gw/) & /k, \textipa{g}/ & \textit{queijo, guerra} \\
+Diphthongs (no nasality) & \texttt{ão}$\rightarrow$/a\textupsilon/, \texttt{õe}$\rightarrow$/o\textsci/, \texttt{ãe}$\rightarrow$/a\textsci/, \texttt{ou}$\rightarrow$/o/, \texttt{ei}$\rightarrow$/e\textsci/, \texttt{ai}$\rightarrow$/a\textsci/, \texttt{oi}$\rightarrow$/\textopeno\textsci/, \texttt{au}$\rightarrow$/a\textupsilon/ & /a\textupsilon, o\textsci, a\textsci, o, e\textsci, a\textsci, \textopeno\textsci, a\textupsilon/ & \textit{coração, põe, mãe, ouro} \\
+Contextual rules & \texttt{sc/xc}+\texttt{e,i}$\rightarrow$/s/; \texttt{c}+\texttt{e,i}$\rightarrow$/s/; \texttt{g}+\texttt{e,i}$\rightarrow$/\textyogh/; \texttt{V\_s\_V}$\rightarrow$/z/; \texttt{\#r}$\rightarrow$/h/; \texttt{z\#}$\rightarrow$/s/ & /s, \textyogh, z, h/ & \textit{nascer, cedo, gelo, casa, rato, atraz} \\
+Vowels and consonants & \texttt{á/à}$\rightarrow$/a/, \texttt{â/ã}$\rightarrow$/\textturna/, \texttt{é}$\rightarrow$/\textepsilon/, \texttt{ê/è}$\rightarrow$/e/, \texttt{í/ì}$\rightarrow$/i/, \texttt{ó}$\rightarrow$/\textopeno/, \texttt{ô/õ/ò}$\rightarrow$/o/, \texttt{ú/ù}$\rightarrow$/u/, \texttt{ç}$\rightarrow$/s/, \texttt{j}$\rightarrow$/\textyogh/, \texttt{x}$\rightarrow$/\textesh/, \texttt{h}$\rightarrow\emptyset$ & /a, \textturna, \textepsilon, e, i, \textopeno, o, u, s, \textyogh, \textesh/ & \textit{café, avô, albùm, caça, hora} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+We combine two indices: (1) a symmetric-delete index (\textit{SymDelete}/\textit{SymSpell} \citep{garbe2012symspell}), which pre-indexes all strings formed by deleting $0$ to $2$ characters from each vocabulary word and intersects them with $0$-to-$2$ deletions of the query $x$ to retrieve candidates up to orthographic edit distance $\le 2$, and (2) an exclusive seven-class phonetic code of heuristic articulatory macroclasses (defined operationally for indexing rather than as strict phonological natural classes)---vowels (\texttt{V}), nasals (\texttt{N}), liquids/approximants (\texttt{L}), sibilants/fricatives (\texttt{S}), labials (\texttt{P}), coronals (\texttt{T}), and dorsals/glottals (\texttt{K})---assigned in precedence order $\texttt{V} > \texttt{N} > \texttt{L} > \texttt{S} > \texttt{P} > \texttt{T} > \texttt{K}$ (where $>$ denotes classification priority, so each phone receives only the first applicable class in the hierarchy, e.g., /m/ in \texttt{N} before \texttt{P})\footnote{The IPA segments in each macroclass (detailed in \citet{araujo2026lipspell}) are: $\texttt{V}$ (vowels); $\texttt{N}$ (/m, n, \textipa{J}/); $\texttt{L}$ (/l, \textturny, \textfishhookr/); $\texttt{S}$ (/s, z, \textesh, \textyogh/); $\texttt{P}$ (/p, b, f, v/); $\texttt{T}$ (/t, d/); and $\texttt{K}$ (/k, \textipa{g}, h/), functioning analogously to phonetic keys such as Soundex \citep{russell1918soundex,kukich1992techniques}, Metaphone \citep{philips1990metaphone}, and Double Metaphone \citep{philips2000double}.}, collapsing consecutive identical classes and also indexing $1$-symbol deletion variants of the skeleton (to tolerate omission or insertion of an entire class), with each bucket sorted by descending frequency (capped at the $300$ most frequent candidates at query time to bound alignment cost on crowded keys).
+
+The discriminative scoring function inspired by the noisy-channel model combines unnormalized total OSA costs: $d_{\text{orth}}(x,w)$ is unit-cost orthographic OSA distance (cost $1$ for substitution, insertion, deletion, and transposition); $d_{\text{kb}}(x,w)$ uses normalized keyboard substitution distance in $[0,1]$, adjacent-context insertion/deletion cost $\min(0.7,\, 0.4 + 0.6\, d_{\text{kb}})$, and transposition $0.45$; and $d_{\text{phon}}(\phi(x),\phi(w))$ applies matrix $M^{\cos}$, $\mathbf{d}_{\text{indel}}$, and transposition $0.45$. The lexical term uses empirical Lidstone smoothing ($0.5$), $\log P(w)=\log(c(w)+0.5)-\log(\sum_{v\in V}c(v)+0.5|V|)$ over the lowercased diacritic-preserving vocabulary, with deterministic lexicographic tie-breaking:
+\begin{equation}
+\begin{aligned}
+    S(w \mid x) &= \lambda_{\text{freq}} \log P(w) - \lambda_{\text{orth}} d_{\text{orth}}(x,w) \\
+                &\quad - \lambda_{\text{kb}} d_{\text{kb}}(x,w) \\
+                &\quad - \lambda_{\text{phon}} d_{\text{phon}}(\phi(x),\phi(w)),
+\end{aligned}
+\end{equation}%
+with weights $\lambda_{\text{freq}}=1.0$, $\lambda_{\text{orth}}=4.0$, $\lambda_{\text{kb}}=1.5$, and $\lambda_{\text{phon}}=4.0$ previously tuned on a disjoint $800$-pair English sample from Birkbeck \citep{mitton1985birkbeck} (classic spelling-error corpus compiled by Roger Mitton, with no overlap with any test set), and applied to Portuguese without language-specific tuning unless explicitly noted ($50/50$ split). We refer to this four-criteria model (using cosine distance unless stated otherwise) as \textbf{LipSpell} to distinguish it from single-criterion baselines, while the general scoring framework is language-parameterizable.
+
+\section{Experimental Results}
+All experiments ran on an Intel Core i7-13650HX ($14$\,GiB RAM, Ubuntu 26.04.1 LTS, Linux kernel 7.0, Python 3.14 + NumPy). Code and scripts are available at \url{https://github.com/leolca/lipspell}.
+
+\subsection{Brazilian Portuguese (\textit{Wikipédia: Lista de erros comuns})}
+\label{en:sec:pt_wiki}
+We index $240{,}040$ Portuguese words ($11.90$\,s build time, $1{,}836.6$\,MiB resident set size, RSS; mean query latency $19.07$\,ms/word) by combining the User-Generated Content frequency list (\texttt{freq-cgu.txt}) with the \texttt{unitex-full-clean} lexicon, both distributed with the Enelvo normalizer \citep{bertaglia2016enelvo}\footnote{In Enelvo, the two resources serve distinct, complementary roles: \texttt{unitex-full-clean} (derived from Unitex-PB) provides a reference list of valid Portuguese word forms without occurrence counts, whereas \texttt{freq-cgu.txt} provides empirical counts extracted from a User-Generated Content (CGU) corpus, with lower coverage of formal and inflected forms. We combine both (filtering alphabetic entries and assigning a floor count of $1$ to lexicon words absent from \texttt{freq-cgu.txt}) to unite broad vocabulary coverage with frequency estimates for $\log P(w)$.} (assigning a frequency floor of $1$ to entries without explicit counts). We evaluate primarily on the complete A--Z set ($n=1{,}149$ unique pairs from \textit{Wikipédia: Lista de erros comuns} \citep{wikipedia_erros_comuns}, eliminating alphabetical prefix bias) and, complementarily for comparison with the component analysis, on the first $500$ deduplicated pairs in alphabetical order. All accuracies (Aspell 0.60.8.2 \citep{atkinson_aspell}, Hunspell 1.7.2 \citep{nemeth_hunspell}, Norvig \citep{norvig2007spell}, and LipSpell, run in UTF-8 preserving lowercase and diacritics over the top $5$ suggestions) are computed over the full denominator ($n=1{,}149$ or $n=500$), counting out-of-vocabulary (OOV) targets as incorrect; intervals after $\pm$ denote $95\%$ normal-approximation binomial confidence intervals ($1.96\sqrt{\hat{p}(1-\hat{p})/n}$).
+
+Even with slightly lower vocabulary coverage than Aspell and Hunspell ($96.8\%$ vs.\ $98.4\%$ on $n=500$; $95.8\%$ vs.\ $97.4\%$ on $n=1{,}149$), the unified model in direct transfer already reaches $73.20\pm3.88\%$ Top-1 ($85.20\%$ Top-5) on $n=500$ ($p \le 4.53\times 10^{-5}$ by exact paired McNemar test; favorable/unfavorable discordances of $40/6$ vs.\ Norvig, $81/35$ vs.\ Aspell, and $82/37$ vs.\ Hunspell) and $72.24\pm2.59\%$ Top-1 on $n=1{,}149$, outperforming Norvig ($82/13$, $p=2.08\times 10^{-13}$), Hunspell ($200/96$, $p=1.46\times 10^{-9}$), and Aspell ($219/80$, $p=4.21\times 10^{-16}$). Activating NFD diacritic tolerance ($0.15$) on the keyboard channel raises Top-1 to $76.20\pm3.73\%$ on $n=500$ and $74.93\pm2.51\%$ on $n=1{,}149$; full results for all baselines appear in Table~\ref{en:tab:ptbr}. On non-diacritic multi-edit errors ($d_{\text{orth}}\ge 2$, $n=163$ in $n=1{,}149$), the unified model reaches $42.33\%$ versus $26.99\%$ for Norvig ($+15.34$ percentage points). Notably, the \textit{Phonetic-only} mode achieves only $39.20\%$ Top-1 on $n=500$ ($39.16\%$ on $n=1{,}149$), despite reaching $68.20\%$ ($68.67\%$) Top-5. Programmatic inspection of the $250$ non-OOV Top-1 misses of this mode on $n=500$ reveals that $213$ ($85.2\%$) are caused by \emph{high-frequency words} sharing the same coarse phonetic skeleton or small phonetic distance (such as \textit{acorda} for \textit{acêrca}, \textit{acessos} for \textit{acessor}, or \textit{excelente} for \textit{açoreana}): without orthographic and keyboard signals to penalize large graphemic divergences, the gain in the frequency prior $\log P(w)$ outweighs the $d_{\text{phon}}=0$ advantage of the true target and promotes the higher-frequency competitor to Top-1 (leaving only real-word errors such as \textit{mas}/\textit{mais} outside isolated lexical scope).
+
+\begin{table*}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Brazilian Portuguese evaluation (\textit{Wikipédia: Lista de erros comuns}, $n=500$ and full $n=1{,}149$ set). \textit{Coverage} denotes the percentage of target words present in each system's lexicon.}
+\label{en:tab:ptbr}
+\begin{tabular}{lccccc}
+\toprule
+System & Coverage ($500$/$1{,}149$) & Top-1 ($n=500$) & Top-5 ($n=500$) & Top-1 ($n=1{,}149$) & Top-5 ($n=1{,}149$) \\
+\midrule
+Aspell (\texttt{pt\_BR}, UTF-8)   & 98.4\% / 97.4\% & 64.00\% & 76.80\% & 60.14\% & 72.93\% \\
+Hunspell (\texttt{pt\_BR}, UTF-8) & 98.4\% / 97.4\% & 64.20\% & 79.00\% & 63.19\% & 76.33\% \\
+Norvig                     & 96.8\% / 95.8\% & 66.40\% & 83.00\% & 66.23\% & 81.29\% \\
+Phonetic-only              & 96.8\% / 95.8\% & 39.20\% & 68.20\% & 39.16\% & 68.67\% \\
+\textbf{LipSpell} (direct transfer) & 96.8\% / 95.8\% & 73.20\% & \textbf{85.20\%} & 72.24\% & 83.72\% \\
+\textbf{LipSpell (NFD)}             & 96.8\% / 95.8\% & \textbf{76.20\%} & \textbf{85.20\%} & \textbf{74.93\%} & \textbf{83.90\%} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Pronunciation Dictionaries vs.\ Rule-Based G2P in Portuguese}
+\label{en:sec:pt_dicts}
+To evaluate the impact of external pronunciation dictionaries within the full LipSpell pipeline (rather than as an isolated G2P transcription benchmark), we compare \texttt{PortugueseG2P} against three Brazilian Portuguese pronunciation dictionaries (with rule-based fallback for OOV words): (1) \textbf{Corpus ABG} \citep{benevides2017abg} (\texttt{corpusabg\_ipa.csv}, $76{,}291$ forms), (2) \textbf{ipa-dict} \citep{opendictipadict} (\texttt{pt\_BR.txt}, derived from Wiktionary, $95{,}933$ forms), and (3) \textbf{WikiPron} \citep{lee2020wikipron} (\texttt{por\_latn\_bz\_broad.tsv}, $188{,}055$ forms). When normalizing dictionary transcriptions, we apply NFD decomposition to strip combining marks, primary/secondary stress (/\textprimstress, \textsecstress/), and length marks (/\textlengthmark/), and remap out-of-inventory allophones (such as /\textinvscr/$\rightarrow$/\textturnr/, /r, \textipa{;R}/$\rightarrow$/\textfishhookr/, /\textltilde/$\rightarrow$/l/, /\textgamma/$\rightarrow$/\textipa{g}/) to segments in the feature table; words absent from the dictionary fall back directly to \texttt{PortugueseG2P}. We also evaluate a clean in-vocabulary non-word split: we filter the $1{,}149$ pairs keeping only those with an OOV misspelling and in-vocabulary target ($n=997$), shuffle with \texttt{Random(42)}, and split evenly into development ($n=498$) and test ($n=499$), comparing fixed English weights (\textit{50/50 Fixed})\footnote{We adopt the fixed English-tuned weights (Birkbeck) as the default configuration for two reasons: (1) to evaluate direct zero-shot cross-lingual transfer without risk of overfitting to the Portuguese test sets ($n=500$ and $n=1{,}149$), leveraging normalized distance scales; and (2) to verify empirically whether Portuguese-specific tuning yields substantial gains---shown in the last two columns of Table~\ref{en:tab:pt_dicts} (\textit{50/50 Fixed} vs.\ \textit{50/50 Tuned}), where tuning adds only $+0.40$\,pp for pure rules (from $86.77\%$ to $87.17\%$) and causes slight drops for the dictionaries ($-0.20$ to $-1.00$\,pp).} against tuning only the four scalar weights $\boldsymbol{\lambda}$ on the dev half (\textit{50/50 Tuned}, keeping G2P rules and lexicon unchanged). As shown in Table~\ref{en:tab:pt_dicts}, in the earlier version of \texttt{PortugueseG2P} reported in \citet{araujo2026lipspell} (without grave vowels and final \texttt{-z}, yielding $73.00\%$/$75.80\%$ on $n=500$ and $86.97\%$ tuned on $50/50$), ABG held a slight $+0.40$\,pp Top-1 edge over rules on $n=500$. Isolating the two additions via rule ablation, grave-vowel mapping (\texttt{è/ì/ò/ù}) accounts for the full $+0.40$\,pp gain on $n=500$ ($75.80\%\rightarrow 76.20\%$) and $+0.17$\,pp on $n=1{,}149$ ($74.76\%\rightarrow 74.93\%$), while word-final \texttt{-z} devoicing aligns \texttt{-z} with \texttt{-s} and raises tuned clean-split accuracy to $87.17\%$. Thus, pure rules match ABG in Top-1 on the full slices ($76.20\%$ on $n=500$ and $74.93\%$ on $n=1{,}149$), retain the highest Top-5 ($85.20\%$ and $83.90\%$ vs.\ $84.40\%$ and $83.55\%$), and outperform all three dictionaries in Top-1 on the clean $50/50$ split ($86.77\%$ fixed---tied in Top-5 with ABG at $96.19\%$---and $87.17\%$ tuned). Repeating the $50/50$ split across five random seeds (\texttt{42, 0, 1, 2, 3}), \texttt{PortugueseG2P} confirms high stability: $87.17\pm0.86\%$ Top-1 ($97.03\pm0.43\%$ Top-5) with fixed weights and $88.50\pm1.02\%$ Top-1 ($97.15\pm0.36\%$ Top-5) with tuned weights. Note that this evaluation measures end-to-end compatibility within the spell checker (avoiding convention mismatches between narrow dictionary transcriptions and the rule-based fallback for misspelled queries), rather than intrinsic phonetic transcription quality outside the pipeline.
+
+\begin{table*}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Rule-based G2P vs.\ external pronunciation dictionaries (ABG \citep{benevides2017abg}, \texttt{ipa-dict} \citep{opendictipadict}, and WikiPron \citep{lee2020wikipron}) with rule-based fallback in Brazilian Portuguese (Top-1 / Top-5 \%).}
+\label{en:tab:pt_dicts}
+\begin{tabular}{lcccc}
+\toprule
+G2P Converter & PT-Wiki ($n=500$) & PT-Wiki ($n=1{,}149$) & 50/50 Fixed ($n=499$) & 50/50 Tuned ($n=499$) \\
+\midrule
+Rules only (\texttt{PortugueseG2P}) & \textbf{76.20 / 85.20} & \textbf{74.93 / 83.90} & \textbf{86.77 / 96.19} & \textbf{87.17 / 96.79} \\
+ABG (76k)      & \textbf{76.20} / 84.40 & \textbf{74.93} / 83.55 & 86.37 / \textbf{96.19} & 86.17 / 96.39 \\
+\texttt{ipa-dict} (96k)    & 74.00 / 84.20 & 74.06 / 83.55 & 85.77 / 95.79 & 85.37 / 95.99 \\
+WikiPron (188k) & 75.20 / 84.40 & 74.33 / 83.38 & 85.17 / 95.59 & 84.17 / 96.19 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Error Taxonomy and Most Frequent Confusions in Brazilian Portuguese}
+\label{en:sec:taxonomia}
+Analyzing the $1{,}149$ pairs in \textit{Wikipédia: Lista de erros comuns} (Table~\ref{en:tab:pt_error_taxonomy}), we classify them hierarchically and mutually exclusively into four categories: (1) \textbf{diacritic-only errors} ($n=628$, $54.66\%$: words that become identical after stripping diacritics via NFD---encompassing acute/grave/circumflex accents, tilde, and cedilla, e.g., \textit{acessivel}$\rightarrow$\textit{acessível}, \textit{acêrca}$\rightarrow$\textit{acerca}, \textit{nao}$\rightarrow$\textit{não}, \textit{cacar}$\rightarrow$\textit{caçar}); (2) \textbf{1-grapheme substitutions} ($n=222$, $19.32\%$: Damerau--Levenshtein edit distance $d_{\text{orth}}=1$ with equal length, excluding the previous category); (3) \textbf{insertions, deletions, and transpositions} at distance $1$ ($n=136$, $11.84\%$: $d_{\text{orth}}=1$ excluding the first two categories); and (4) \textbf{multi-edit errors} ($d_{\text{orth}} \ge 2$, $n=163$, $14.19\%$, e.g., \textit{acessor}$\rightarrow$\textit{assessor}, \textit{aandeija}$\rightarrow$\textit{bandeja}). The most frequent confusion pairs (counted bidirectionally and non-mutually-exclusively per word) reflect typical Brazilian Portuguese phonological and orthographic phenomena: unstressed vowel neutralization (\texttt{e}$\leftrightarrow$\texttt{i}: $48$ pairs, e.g.\ \textit{açoreana}$\rightarrow$\textit{açoriana}; \texttt{o}$\leftrightarrow$\texttt{u}: $17$ pairs, e.g.\ \textit{altoridade}$\rightarrow$\textit{autoridade}), voicing neutralization (\texttt{s}$\leftrightarrow$\texttt{z}: $48$), contextual homophony of sibilants and palatals (\texttt{g}$\leftrightarrow$\texttt{j}: $37$; \texttt{ç}$\leftrightarrow$\texttt{s}: $13$; \texttt{c}$\leftrightarrow$\texttt{s}: $11$), and graphemic ambiguity of \texttt{x} (\texttt{x}$\leftrightarrow$\texttt{s}: $20$), alongside omissions/insertions of \texttt{s} ($37$), silent \texttt{h} ($21$), \texttt{n} ($16$), and \texttt{r} ($14$). As shown in Table~\ref{en:tab:pt_error_taxonomy}---where we compare LipSpell specifically against Norvig because Norvig achieved the strongest baseline in Portuguese ($66.23\%$ vs.\ $63.19\%$ for Hunspell and $60.14\%$ for Aspell on $n=1{,}149$, while sharing the exact same $95.8\%$-coverage lexicon)---LipSpell outperforms Norvig especially on diacritic-only errors ($+11.62$ pp) and multi-edit errors ($+15.34$ pp), where phonetic distance recovers phonetically equivalent yet orthographically distant spellings; in $1$-char insertions, deletions, and transpositions, Norvig retains a slight edge ($-0.73$ pp) because unit orthographic edit distance directly isolates such edits without perturbations from phonetic indel costs. Because the Wikipedia list is a collaborative compilation dominated by diacritic deviations ($54.66\%$) rather than a frequency-weighted sample of spontaneous text, overall accuracy should not be generalized directly to natural text; nevertheless, excluding the $628$ diacritic-only errors ($n=521$), LipSpell maintains a solid advantage of $70.44\%$ versus $65.26\%$ for Norvig ($+5.18$ pp).
+
+\begin{table*}[ht]
+\centering
+\small
+\caption{Distribution of Portuguese errors (\textit{Wikipédia}, $n=1{,}149$) and Top-1 accuracy by category.}
+\label{en:tab:pt_error_taxonomy}
+\begin{tabular}{lrrccc}
+\toprule
+Error Category & $n$ & Share (\%) & Norvig (\%) & LipSpell (\%) & Gain (pp) \\
+\midrule
+Diacritic-only             & 628 & 54.66 & 67.04 & \textbf{78.66} & $+11.62$ \\
+Substitution ($d=1$)       & 222 & 19.32 & 81.08 & \textbf{82.43} & $+1.35$ \\
+Ins./Del./Transp. ($d=1$)  & 136 & 11.84 & \textbf{85.29} & 84.56 & $-0.73$ \\
+Multi-edit ($d\ge 2$)      & 163 & 14.19 & 26.99 & \textbf{42.33} & $+15.34$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Component Contributions, Recall, and Comparison with the Multilingual Study}
+\label{en:sec:comp_pt}
+Tables~\ref{en:tab:recall_pt} and~\ref{en:tab:comp_pt} isolate candidate generation and the contribution of each scoring criterion specifically for Brazilian Portuguese (\textit{PT-Wiki}, $n=500$). The seven-class phonetic code alone reaches $89.20\%$ recall (outperforming the $86.80\%$ of \textit{SymDelete}), and the union of both indices achieves $96.40\%$ while evaluating an average of $280.5$ candidates per query. In the systematic isolation of each scoring/ranking criterion (Table~\ref{en:tab:comp_pt}), all configurations \textbf{A}--\textbf{E} share the exact same sample ($n=500$), the same combined candidate pool (holding two-stage candidate generation constant), the same weights, and the same lexicographic tie-breaking (while \textit{Phonetic-only} appears in Table~\ref{en:tab:ptbr} at $39.20\%$ Top-1 and $68.20\%$ Top-5, and configuration \textbf{D} removes the frequency prior to isolate the joint effect of the three distance signals). Adding distinctive-feature phonetic distance (\textbf{A}$\rightarrow$\textbf{C}) yields the largest single accuracy jump ($+12.80$ percentage points in Top-1, from $61.00\%$ to $73.80\%$), while the full combination (\textbf{E}) achieves the highest Top-5 ($85.20\%$ vs.\ $85.00\%$ for \textbf{C}). In direct transfer without NFD keyboard tolerance (Table~\ref{en:tab:comp_pt}), \textbf{C} sits $0.60$ pp above \textbf{E} in Top-1 ($73.80\%$ vs.\ $73.20\%$) because accented vowels incur distant-key penalties; with NFD diacritic tolerance ($0.15$), \textbf{B} rises to $68.40\%$ and \textbf{E} reaches $76.20\%$ Top-1 ($85.20\%$ Top-5), outperforming all other configurations on both metrics.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Candidate generation recall (\%) and mean candidates per query in Portuguese (\textit{PT-Wiki}, $n=500$).}
+\label{en:tab:recall_pt}
+\begin{tabular}{lc}
+\toprule
+Metric / Stage & PT-Wiki ($n=500$) \\
+\midrule
+SymDelete only (\%)        & 86.80 \\
+Phonetic code only (\%)    & 89.20 \\
+Combined recall (\%)       & \textbf{96.40} \\
+Mean candidates / query    & 280.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Scoring-criterion contribution analysis of the unified model in Portuguese (\textit{PT-Wiki}, $n=500$).}
+\label{en:tab:comp_pt}
+\begin{tabular}{lcc}
+\toprule
+Configuration & Top-1 (\%) & Top-5 (\%) \\
+\midrule
+\textbf{A}: Orth.\ + Frequency                    & 61.00 & 81.40 \\
+\textbf{B}: Orth.\ + Keyboard + Frequency         & 63.80 & 81.80 \\
+\textbf{B (NFD)}: same + NFD ($0.15$)             & 68.40 & 83.00 \\
+\textbf{C}: Orth.\ + Phonetic + Frequency         & \textbf{73.80} & 85.00 \\
+\textbf{D}: Orth.\ + Keyboard + Phonetic          & 71.60 & 84.20 \\
+\textbf{E}: Full (direct transfer)                & 73.20 & \textbf{85.20} \\
+\textbf{E (NFD)}: Full (with NFD)                 & \textbf{76.20} & \textbf{85.20} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Detailed results of the same architecture on six English test sets\footnote{The six English test sets evaluated in \citet{araujo2026lipspell} are Norvig1 ($n=270$), Norvig2 ($n=400$), Aspell ($n=516$), Wikipedia-EN ($n=300$), Holbrook ($n=300$), and TOEFL-Spell ($n=1{,}000$).} (including $1{,}000$ second-language (L2) learner errors from TOEFL-Spell \citep{flor2019toefl}) and transfer to four other languages across three language families (Cyrillic Russian, Abjad Hebrew, Turkish, and French)---as well as the comparison among $L_1$, salience, and cosine metrics---are presented in the companion work \citep{araujo2026lipspell}. In summary, cosine distance achieves the strongest phonetic Top-1/Top-5 and unified Top-5 accuracy in English ($78.52\%$ on Norvig1, $77.30\%$ on TOEFL-Spell), and both fixed-weight transfer and per-language tuning maintain consistent gains over Norvig and Aspell across language families.
+
+\section{Conclusion}
+We detailed, adapted, and evaluated in depth the application of the \textbf{LipSpell} framework \citep{araujo2026lipspell} to Brazilian Portuguese, integrating cosine distinctive-feature edit distance, ABNT2 keyboard geometry (with NFD diacritic tolerance), orthographic distance, and lexical frequency. Answering our three research questions: (\textbf{RQ1}) on \textit{Wikipédia: Lista de erros comuns}, combining all four criteria with NFD tolerance reaches $74.93\%$ Top-1 on the full set ($n=1{,}149$) and $76.20\%$ on $n=500$, outperforming Norvig, Hunspell, and Aspell across all slices (Table~\ref{en:tab:ptbr}), whereas isolated criteria such as phonetic-only scoring suffer from high-frequency competitors sharing the same coarse phonetic skeleton ($39.20\%$ Top-1 vs.\ $68.20\%$ Top-5 on $n=500$); (\textbf{RQ2}) comparing \texttt{PortugueseG2P} against three pronunciation dictionaries (ABG, \texttt{ipa-dict}/Wiktionary, and WikiPron) in the full pipeline, refining the rules with grave vowels (\texttt{è/ì/ò/ù}) and word-final \texttt{-z} devoicing enables deterministic rules to match ABG in Top-1 on the full slices ($76.20\%$ on $n=500$ and $74.93\%$ on $n=1{,}149$), achieve the highest Top-5 ($85.20\%$ and $83.90\%$), and outperform all three dictionaries in Top-1 on clean non-word splits ($86.77\%$ fixed and $87.17\%$ tuned), avoiding convention mismatches with the rule-based fallback; and (\textbf{RQ3}) gains concentrate primarily on diacritic-only errors ($+11.62$ pp over Norvig) and multi-edit errors ($+15.34$ pp), maintaining a $+5.18$ pp advantage ($70.44\%$ vs.\ $65.26\%$) even when excluding diacritic-only deviations (noting that the collaborative Wikipedia list does not necessarily reflect spontaneous-text error distributions), associated with the most frequent Portuguese phonological and orthographic confusions (\texttt{e}$\leftrightarrow$\texttt{i}, \texttt{s}$\leftrightarrow$\texttt{z}, \texttt{g}$\leftrightarrow$\texttt{j}, \texttt{x}$\leftrightarrow$\texttt{s}).
+
+Complementary results on six English test sets and four other languages are detailed in \citet{araujo2026lipspell}; future work for Portuguese includes explicit modeling of vowel nasality and lexical exceptions (such as \texttt{x} values and integration with Epitran \citep{mortensen2018epitran}), $1$-to-$2$ alignments for diphthongs/digraphs, and contextual $n$-gram models for real-word errors (\textit{mas}/\textit{mais}).
+
+\section*{Appendix A: Complete Matrix of Distinctive Features and Macroclasses}
+Table~\ref{en:tab:ipa_features} in Part~II (Appendix~A of the original Portuguese text) documents the full ternary $24$-feature vectors ($\mathbf{v}_p \in \{-1, 0, +1\}^{24}$) and assigned heuristic macroclasses (\texttt{V, N, L, S, P, T, K}) for all $45$ base IPA segments and the $8$ additional segments used in the companion multilingual study \citep{araujo2026lipspell}.
+
+% ============================================================================
+\clearpage
+\selectlanguage{portuguese}
+\part*{Parte II: Versão Original em Português}
 
 \section{Introdução}
 Erros ortográficos humanos dividem-se principalmente em duas categorias \citep{kukich1992techniques,toutanova2002pronunciation}: \emph{erros tipográficos}, decorrentes de desvios motores no teclado, e \emph{erros cognitivos ou fonéticos}, nos quais o escrevente representa graficamente uma pronúncia aproximada da palavra-alvo (por exemplo, \textit{escessão} $\rightarrow$ \textit{exceção}, \textit{pesquiza} $\rightarrow$ \textit{pesquisa}, ou em inglês \textit{nite} $\rightarrow$ \textit{night}).
